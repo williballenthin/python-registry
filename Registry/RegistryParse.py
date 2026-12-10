@@ -1100,9 +1100,7 @@ class VKRecord(Record):
             data_offset = d.data_offset()
             ret = self._buf[data_offset:data_offset + 0x8]
         elif data_type == RegBigEndian:
-            d = HBINCell(self._buf, data_offset, self)
-            data_offset = d.data_offset()
-            ret = self._buf[data_offset:data_offset + 4]
+            ret = self.unpack_binary(0x8, 0x4)
         elif data_type == RegLink or \
                         data_type == RegResourceList or \
                         data_type == RegFullResourceDescriptor or \
