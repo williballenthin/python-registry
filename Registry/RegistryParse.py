@@ -792,19 +792,13 @@ def decode_utf16le(s):
     @return: the unicode string decoded from `s`
     @raises: this function does not attempt to catch any Unicode-related exception, so the caller should handle these.
     """
-    if b"\x00\x00" in s:
-        index = s.index(b"\x00\x00")
-        if index > 2:
-            if s[index - 2] != b"\x00"[0]: #py2+3
-                #  61 00 62 00 63 64 00 00
-                #                    ^  ^-- end of string
-                #                    +-- index
-                s = s[:index + 2]
-            else:
-                #  61 00 62 00 63 00 00 00
-                #                 ^     ^-- end of string
-                #                 +-- index
-                s = s[:index + 3]
+    # Look for the terminator on a 2-byte boundary only: an unaligned
+    # b"\x00\x00" can be the high byte of one character followed by the low
+    # byte of the next one (e.g. "a" + U+3000), which would cut the string short.
+    for index in range(0, len(s) - 1, 2):
+        if s[index:index + 2] == b"\x00\x00":
+            s = s[:index + 2]
+            break
     if (len(s) % 2) != 0:
         s = s + b"\x00"
     s = s.decode("utf16")
