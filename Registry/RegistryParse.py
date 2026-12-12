@@ -1055,7 +1055,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + 0x4]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db" and self._supports_big_data():
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length + overrun)
@@ -1078,7 +1078,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length + overrun]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db" and self._supports_big_data():
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length + overrun)
@@ -1095,7 +1095,7 @@ class VKRecord(Record):
                 ret = b""
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db" and self._supports_big_data():
+                if self._supports_big_data() and d.data_id() == b"db":
                     ret = d.child().large_data(data_length + overrun)
                 else:
                     ret = d.raw_data()[:data_length + overrun]
@@ -1116,7 +1116,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db" and self._supports_big_data():
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length)
@@ -1134,7 +1134,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db" and self._supports_big_data():
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length)
