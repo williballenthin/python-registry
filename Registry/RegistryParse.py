@@ -1028,6 +1028,18 @@ class VKRecord(Record):
         else:
             return self.abs_offset_from_hbin_offset(self.unpack_dword(0x8))
 
+    def _supports_big_data(self):
+        """Check whether the containing hive supports segmented value data."""
+        block = self.parent()
+        while block is not None:
+            if isinstance(block, REGFBlock):
+                # Only change routing for documented legacy version-1 hives.
+                return not (block.major_version() == 1 and 1 <= block.minor_version() <= 3)
+            block = block.parent()
+
+        # Keep standalone record parsing compatible when no hive header is available.
+        return True
+
     def raw_data(self, overrun=0):
         """
         Get the unparsed raw data.
@@ -1043,7 +1055,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + 0x4]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db":
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length + overrun)
@@ -1066,7 +1078,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length + overrun]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db":
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length + overrun)
@@ -1083,7 +1095,7 @@ class VKRecord(Record):
                 ret = b""
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db":
+                if self._supports_big_data() and d.data_id() == b"db":
                     ret = d.child().large_data(data_length + overrun)
                 else:
                     ret = d.raw_data()[:data_length + overrun]
@@ -1104,7 +1116,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db":
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length)
@@ -1122,7 +1134,7 @@ class VKRecord(Record):
                 ret = self._buf[data_offset:data_offset + data_length]
             elif 0x3fd8 < data_length < 0x80000000:
                 d = HBINCell(self._buf, data_offset, self)
-                if d.data_id() == b"db":
+                if self._supports_big_data() and d.data_id() == b"db":
                     # this should always be the case
                     # but empirical testing does not confirm this
                     ret = d.child().large_data(data_length)

@@ -1,2 +1,3 @@
 include CHANGELOG.TXT CONTRIBUTORS.TXT LICENSE.TXT README.MD
 
+recursive-include tests/reg_samples/value_storage *.hive README.md
