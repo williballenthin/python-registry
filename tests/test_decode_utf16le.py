@@ -28,5 +28,12 @@ class TestDecodeUtf16le(unittest.TestCase):
         self.assertEqual(u"plain", root.value("ascii").value())
 
 
+    def test_does_not_interpret_leading_bom_bytes(self):
+        # Registry strings are UTF-16LE with no BOM: decoding with "utf16"
+        # drops U+FEFF and byte-swaps the whole string after U+FFFE.
+        for s in (u"\ufeffabc", u"\ufffeabc"):
+            self.assertEqual(s, RegistryParse.decode_utf16le((s + u"\x00").encode("utf-16le")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
