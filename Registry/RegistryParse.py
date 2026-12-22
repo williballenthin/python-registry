@@ -801,7 +801,7 @@ def decode_utf16le(s):
             break
     if (len(s) % 2) != 0:
         s = s + b"\x00"
-    s = s.decode("utf16")
+    s = s.decode("utf-16le")
     s = s.partition('\x00')[0]
     return s
 
