@@ -980,7 +980,8 @@ class VKRecord(Record):
         name_length = self.unpack_word(0x2)
         unpacked_string = self.unpack_string(0x14, name_length)
         if self.has_ascii_name():
-            return unpacked_string.decode("windows-1252")
+            # compressed names hold the low byte of each UTF-16 code unit
+            return unpacked_string.decode("latin-1")
         return unpacked_string.decode("utf-16le")
 
     def has_timestamp(self):
@@ -1541,7 +1542,8 @@ class NKRecord(Record):
         name_length = self.unpack_word(0x48)
         unpacked_string = self.unpack_string(0x4C, name_length)
         if self.has_ascii_name():
-            return unpacked_string.decode("windows-1252")
+            # compressed names hold the low byte of each UTF-16 code unit
+            return unpacked_string.decode("latin-1")
         return unpacked_string.decode("utf-16le")
 
     def path(self):
